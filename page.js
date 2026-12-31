@@ -35,6 +35,8 @@ const extras=[
 function renderImpact(){
  const {asOf,total,h,i10,years}=citationHistory;
  $('#asOf').dateTime=$('#asOf').textContent=asOf;
+ const date=new Date(asOf+'T00:00:00Z').toLocaleDateString(t('en-US','zh-CN'),{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'});
+ $('#citationDate').textContent=t('Citation counts as of ','引用数据截至 ')+date;
  $('#metrics').innerHTML=[[t('Citations','总引用'),total],[t('h-index','h 指数'),h],[t('i10-index','i10 指数'),i10]]
   .map(([key,n])=>`<div><dt>${key}</dt><dd>${n.toLocaleString('en-US')}</dd></div>`).join('');
  const peak=Math.max(...years.map(([,n])=>n),1);

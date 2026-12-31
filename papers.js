@@ -11,7 +11,8 @@ const projects=[
 ].map(([name,slug,image,path,en,zh])=>{const url="https://jjrcn.github.io/"+slug+"/";return {name,url,image,video:url+path,en,zh}});
 const supplement="8k81kl-MbHgC";
 // Profile counters and calendar-year bars are independent values on Google Scholar.
-const citationHistory={
+// Local fallback if the static snapshot file cannot be loaded.
+const citationHistory=typeof scholarSnapshot !== "undefined" ? scholarSnapshot : {
  asOf:'2026-12-31', total:460, h:9, i10:9,
  years:[[2019,2],[2020,4],[2021,7],[2022,8],[2023,24],[2024,65],[2025,121],[2026,218]]
 };
@@ -32,7 +33,7 @@ const papers=[
 ["Competition for Roadside Camera Monocular 3D Object Detection","Jinrang Jia, Yifeng Shi, Yuli Qu, Rui Wang, Xing Xu, Hai Zhang",2023,"NSR","driving","d1gkVwhDpl0C",8,doi("10.1093/nsr/nwad121"),{},{journal:"National Science Review",volume:"10",number:"6",pages:"nwad121",doi:"10.1093/nsr/nwad121"}],
 ["DANet: Dimension Apart Network for Radar Object Detection","Bo Ju, Wei Yang, Jinrang Jia, Xiaoqing Ye, Qu Chen, Xiao Tan, Hao Sun, Yifeng Shi, Errui Ding",2021,"ICMR","driving","u5HHmVD_uO8C",31,doi("10.1145/3460426.3463656"),{},{pages:"533--539",doi:"10.1145/3460426.3463656"}],
 ["Hyperspectral Image Super-Resolution with Spectral–Spatial Network","Jinrang Jia, Luyan Ji, Yongchao Zhao, Xiurui Geng",2018,"IJRS","remote","u-x6o8ySG0sC",37,doi("10.1080/01431161.2018.1471546"),{},{journal:"International Journal of Remote Sensing",volume:"39",number:"22",pages:"7806--7829",doi:"10.1080/01431161.2018.1471546"}]
-].map(([title,authors,year,venue,topic,id,cites,url,links={},fields={}])=>({title,authors,year,venue,topic,id,cites,url,links,fields}));
+].map(([title,authors,year,venue,topic,id,cites,url,links={},fields={}])=>({title,authors,year,venue,topic,id,cites:citationHistory.papers?.[id] ?? cites,url,links,fields}));
 const patents=[
 ["Method and apparatus for jointly calibrating external parameters of multiple cameras, device and medium","US 11,394,872",2022,"zYLM7Y9cAGgC"],
 ["Obstacle three-dimensional position acquisition method and apparatus for roadside computing device","US App. 17/210,220",2022,"9yKSN-GCB0IC"],
