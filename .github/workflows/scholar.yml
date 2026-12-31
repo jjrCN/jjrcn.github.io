@@ -1,64 +1,13 @@
-name: Sync Google Scholar
-on:
-  schedule:
-    - cron: '17 23 * * *'  # 07:17 China Standard Time
-  workflow_dispatch:
+name: Validate Scholar snapshot
+on: workflow_dispatch
 permissions:
-  contents: write
-  pages: write
-concurrency:
-  group: scholar-snapshot
-  cancel-in-progress: false
+  contents: read
 jobs:
-  refresh:
+  validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
-    if: github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v5
-      - name: Check parser, publication IDs and failure safeguards
-        run: |
-          python3 -B -m unittest discover -s .github/scholar
-          node .github/scholar/check.cjs
-      - name: Fetch and validate all counters
-        id: scholar
-        env:
-          SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
-        run: |
-          if [[ -z "$SERPAPI_API_KEY" ]]; then
-            echo "::warning::SERPAPI_API_KEY is missing. Live sync skipped. Previous snapshot retained."
-            echo "Waiting for repository secret SERPAPI_API_KEY. No updates." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          python3 -B .github/scholar/sync.py
-          echo "verified=true" >> "$GITHUB_OUTPUT"
-      - name: Check publication coverage and save snapshot
-        if: steps.scholar.outputs.verified == 'true'
-        run: |
-          node --check citations.js
-          node .github/scholar/check.cjs
-          if ! git diff --quiet -- citations.js; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -- citations.js
-            git commit -m "Refresh Scholar citations" -- citations.js
-            git push origin HEAD:main
-          fi
-      # GITHUB_TOKEN pushes alone do not start a branch-based Pages build.
-      - name: Publish if the live snapshot is behind
-        if: steps.scholar.outputs.verified == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          live="$RUNNER_TEMP/live.js"
-          current() {
-            curl -fsS --max-time 15 "https://jjrcn.github.io/citations.js?check=$GITHUB_RUN_ID-$1" -o "$live" && cmp -s citations.js "$live"
-          }
-          if current 0; then exit 0; fi
-          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
-          for attempt in {1..10}; do
-            sleep 12
-            if current "$attempt"; then exit 0; fi
-          done
-          echo "::error::Pages has not yet served the verified snapshot."
-          exit 1
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s .github/scholar
+      - run: node .github/scholar/check.cjs
