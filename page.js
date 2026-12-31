@@ -81,20 +81,20 @@ function bib(p){
  const key=p.authors.split(',')[0].split(' ').pop().toLowerCase()+p.year+p.title.split(/[ :]/)[0].toLowerCase()+version;
  return '@'+(article?'article':'inproceedings')+'{'+key+',\n'+Object.entries(fields).map(([k,v])=>'  '+k+' = {'+v+'}').join(',\n')+'\n}';
 }
-const figureURL=key=>'fig-'+key+'.webp';
+const figureURL=(key,no)=>'fig-'+key+'.webp?fig='+no;
 function paperFigure(p){
  const data=figures[p.id];
  if(!data)return '';
- const [key,,en,zh,preview=key]=data;
+ const [key,no,en,zh,preview=key]=data;
  return `<button class="paperFigure" data-figure="${p.id}" aria-haspopup="dialog" aria-label="${t('Enlarge figure','放大配图')} · ${p.title}">
-  <img loading="lazy" decoding="async" src="${figureURL(preview)}" alt="${t(en,zh)}">
+  <img loading="lazy" decoding="async" src="${figureURL(preview,no)}" alt="${t(en,zh)}">
   <span><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg></span>
  </button>`;
 }
 function showFigure(p){
  const [key,no,en,zh]=figures[p.id];
  const caption=t(en,zh);
- openDialog(p.title,`<div class="plate"><button aria-pressed="false" aria-label="${t('Zoom figure','缩放配图')}"><img src="${figureURL(key)}" alt="${caption}"></button></div>
+ openDialog(p.title,`<div class="plate"><button aria-pressed="false" aria-label="${t('Zoom figure','缩放配图')}"><img src="${figureURL(key,no)}" alt="${caption}"></button></div>
  <div class="plateInfo"><span><strong>${t('Figure '+no,'图 '+no)}</strong> · ${caption}</span><a href="${p.url}">${t('View paper','查看原文')}</a></div>`);
  const plate=$('.plate'),zoom=$('.plate button');
  zoom.onclick=()=>{
