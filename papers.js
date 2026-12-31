@@ -1,4 +1,4 @@
-// Google Scholar, fLcVZKkAAAAJ, 21 December 2026. Keep one publication per work.
+// Google Scholar, fLcVZKkAAAAJ, 31 December 2026. Keep one publication per work.
 // Fields: title, authors, year, venue, topic, Scholar key, citations, paper URL, resources, bibliographic details.
 const jj="Jinrang Jia", trio=jj+", Zhenjia Li, Yifeng Shi";
 const arxiv=id=>"https://arxiv.org/abs/"+id, doi=id=>"https://doi.org/"+id, github=id=>"https://github.com/"+id;
@@ -10,6 +10,12 @@ const projects=[
  ["YOGO","yogo-project-home","yogo.jpg","assets/vedio/scene0_web.mp4","Reconstruct densely photographed scenes with a fixed budget of 3D Gaussians.","在给定的三维高斯数量预算下，重建超密集采集的场景。"]
 ].map(([name,slug,image,path,en,zh])=>{const url="https://jjrcn.github.io/"+slug+"/";return {name,url,image,video:url+path,en,zh}});
 const supplement="8k81kl-MbHgC";
+// Profile counters and calendar-year bars are independent values on Google Scholar.
+const citationHistory={
+ asOf:'2026-12-31', total:460, h:9, i10:9,
+ years:[[2019,2],[2020,4],[2021,7],[2022,8],[2023,24],[2024,65],[2025,121],[2026,218]]
+};
+// Stable year sort preserves venue / preprint chronology within each year.
 const papers=[
 ["PanoWorld 2.0: Closing the Loop for Whole-House Reconstruction and Generation","Jinrang Jia, Yifeng Shi, Zhenjia Li, Mingwei Xing, Xinliang Wang",2026,"arXiv","3d","MXK_kJrjxJIC",0,arxiv("2612.26339"),{Project:projects[0].url,GitHub:github("jjrCN/PanoWorld-2.0")}],
 ["Panova 1.0: A Foundation Model for Panoramic Image Generation","Xinliang Wang, Yifeng Shi, Mingwei Xing, Weiwei Tan, Zhenjia Li, Jinrang Jia",2026,"arXiv","3d","3fE2CSJIrl8C",0,arxiv("2612.26631"),{Project:"https://fyting.github.io/Panova-1.0/",GitHub:github("fyting/Panova")}],
@@ -18,14 +24,14 @@ const papers=[
 ["Pano2World: End-to-End 3D Generation via Unified Multi-View Sequences","Zhenjia Li, Jinrang Jia, Yifeng Shi",2026,"arXiv","3d","Se3iqnhoufwC",8,arxiv("2607.00832")],
 ["You Only Gaussian Once: Controllable 3D Gaussian Splatting for Ultra-Densely Sampled Scenes",trio,2026,"arXiv","3d","LkGwnXOMwfcC",6,arxiv("2604.21400"),{Project:projects[2].url,Code:github("jjrCN/YOGO")}],
 ["CRUISE: Cooperative Reconstruction and Editing in V2X Scenarios Using Gaussian Splatting","Haoran Xu, Saining Zhang, Peishuo Li, Baijun Ye, Xiaoxue Chen, Huan-ang Gao, Jv Zheng, Xiaowei Song, Ziqiao Peng, Run Miao, Jinrang Jia, Yifeng Shi, Guangqi Yi, Hang Zhao, Hao Tang, Hongyang Li, Kaicheng Yu, Hao Zhao",2025,"IROS","3d driving","_FxGoFyzp5QC",23,arxiv("2507.18473"),{Code:github("SainingZhang/CRUISE")},{pages:"12518--12525"}],
+["RopeBEV: A Multi-Camera Roadside Perception Network in Bird’s-Eye-View","Jinrang Jia, Guangqi Yi, Yifeng Shi",2024,"arXiv","driving","WF5omc3nYNoC",14,arxiv("2409.11706")],
 ["MonoLSS: Learnable Sample Selection for Monocular 3D Detection","Zhenjia Li, Jinrang Jia, Yifeng Shi",2024,"3DV","driving","YsMSGLbcyi4C",70,arxiv("2312.14474"),{Code:github("Traffic-X/MonoLSS")},{pages:"1125--1135"}],
-["RopeBEV: A Multi-Camera Roadside Perception Network in Bird’s-Eye-View","Jinrang Jia, Guangqi Yi, Yifeng Shi",2024,"arXiv","driving","WF5omc3nYNoC",13,arxiv("2409.11706")],
 ["MonoUNI: A Unified Vehicle and Infrastructure-side Monocular 3D Object Detection Network with Sufficient Depth Clues",trio,2023,"NeurIPS","driving","W7OEmFMy1HYC",110,"https://openreview.net/forum?id=v2oGdhbKxi",{Code:github("jjrCN/MonoUNI"),Supplement:"https://proceedings.neurips.cc/paper_files/paper/2023/file/2703a0e3c2b33506295a77762338cf24-Supplemental-Conference.pdf"},{pages:"11703--11715",volume:"36"}],
-["TransIFF: An Instance-Level Feature Fusion Framework for Vehicle-Infrastructure Cooperative 3D Detection with Transformers","Ziming Chen, Yifeng Shi, Jinrang Jia",2023,"ICCV","driving","Y0pCki6q_DkC",95,"https://openaccess.thecvf.com/content/ICCV2023/papers/Chen_TransIFF_An_Instance-Level_Feature_Fusion_Framework_for_Vehicle-Infrastructure_Cooperative_3D_ICCV_2023_paper.pdf",{},{pages:"18159--18168"}],
-["DUSA: Decoupled Unsupervised Sim2Real Adaptation for Vehicle-to-Everything Collaborative Perception","Xianghao Kong, Wentao Jiang, Jinrang Jia, Yifeng Shi, Runsheng Xu, Si Liu",2023,"ACM MM","driving","Tyk-4Ss8FVUC",35,arxiv("2310.08117"),{},{pages:"1943--1954"}],
+["DUSA: Decoupled Unsupervised Sim2Real Adaptation for Vehicle-to-Everything Collaborative Perception","Xianghao Kong, Wentao Jiang, Jinrang Jia, Yifeng Shi, Runsheng Xu, Si Liu",2023,"ACM MM","driving","Tyk-4Ss8FVUC",36,arxiv("2310.08117"),{},{pages:"1943--1954"}],
+["TransIFF: An Instance-Level Feature Fusion Framework for Vehicle-Infrastructure Cooperative 3D Detection with Transformers","Ziming Chen, Yifeng Shi, Jinrang Jia",2023,"ICCV","driving","Y0pCki6q_DkC",97,"https://openaccess.thecvf.com/content/ICCV2023/papers/Chen_TransIFF_An_Instance-Level_Feature_Fusion_Framework_for_Vehicle-Infrastructure_Cooperative_3D_ICCV_2023_paper.pdf",{},{pages:"18159--18168"}],
 ["Competition for Roadside Camera Monocular 3D Object Detection","Jinrang Jia, Yifeng Shi, Yuli Qu, Rui Wang, Xing Xu, Hai Zhang",2023,"NSR","driving","d1gkVwhDpl0C",8,doi("10.1093/nsr/nwad121"),{},{journal:"National Science Review",volume:"10",number:"6",pages:"nwad121",doi:"10.1093/nsr/nwad121"}],
 ["DANet: Dimension Apart Network for Radar Object Detection","Bo Ju, Wei Yang, Jinrang Jia, Xiaoqing Ye, Qu Chen, Xiao Tan, Hao Sun, Yifeng Shi, Errui Ding",2021,"ICMR","driving","u5HHmVD_uO8C",31,doi("10.1145/3460426.3463656"),{},{pages:"533--539",doi:"10.1145/3460426.3463656"}],
-["Hyperspectral Image Super-Resolution with Spectral–Spatial Network","Jinrang Jia, Luyan Ji, Yongchao Zhao, Xiurui Geng",2018,"IJRS","remote","u-x6o8ySG0sC",38,doi("10.1080/01431161.2018.1471546"),{},{journal:"International Journal of Remote Sensing",volume:"39",number:"22",pages:"7806--7829",doi:"10.1080/01431161.2018.1471546"}]
+["Hyperspectral Image Super-Resolution with Spectral–Spatial Network","Jinrang Jia, Luyan Ji, Yongchao Zhao, Xiurui Geng",2018,"IJRS","remote","u-x6o8ySG0sC",37,doi("10.1080/01431161.2018.1471546"),{},{journal:"International Journal of Remote Sensing",volume:"39",number:"22",pages:"7806--7829",doi:"10.1080/01431161.2018.1471546"}]
 ].map(([title,authors,year,venue,topic,id,cites,url,links={},fields={}])=>({title,authors,year,venue,topic,id,cites,url,links,fields}));
 const patents=[
 ["Method and apparatus for jointly calibrating external parameters of multiple cameras, device and medium","US 11,394,872",2022,"zYLM7Y9cAGgC"],

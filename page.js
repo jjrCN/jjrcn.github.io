@@ -1,6 +1,6 @@
 const $=q=>document.querySelector(q), all=q=>document.querySelectorAll(q);
 const dialog=$('dialog'), content=$('#content'), search=$('input');
-let cn=new URLSearchParams(location.search).get('lang')==='zh',topic='all',byCites=true;
+let cn=new URLSearchParams(location.search).get('lang')==='zh',topic='all',byCites=false;
 const t=(en,zh)=>cn?zh:en;
 function openDialog(title,html){
  $('#modalTitle').textContent=title;content.innerHTML=html;dialog.showModal()
@@ -32,7 +32,19 @@ const extras=[
  [arxiv('2604.21400'),github('jjrCN/YOGO')]
 ];
 
+function renderImpact(){
+ const {asOf,total,h,i10,years}=citationHistory;
+ $('#asOf').dateTime=$('#asOf').textContent=asOf;
+ $('#metrics').innerHTML=[[t('Citations','总引用'),total],[t('h-index','h 指数'),h],[t('i10-index','i10 指数'),i10]]
+  .map(([key,n])=>`<div><dt>${key}</dt><dd>${n.toLocaleString('en-US')}</dd></div>`).join('');
+ const peak=Math.max(...years.map(([,n])=>n),1);
+ $('#annual').innerHTML=years.map(([year,count])=>{
+  const label=t(`${year} · ${count} citations`,`${year} 年 · 引用 ${count} 次`);
+  return `<li title="${label}"><span class="year">${year}</span><span class="column" style="height:${100*count/peak}%"><b>${count}</b></span></li>`
+ }).join('');
+}
 function setText(){
+ renderImpact();
  renderNews();
  document.documentElement.lang=t('en','zh-CN');
  for(const [el,en] of langNodes)el.textContent=t(en,el.dataset.cn);
@@ -91,7 +103,8 @@ function showFigure(p){
  };
 }
 function update(){
- $('#sort span').textContent=byCites?t('Most cited','按引用数排序'):t('Newest first','按年份排序');
+ $('#sort span').textContent=byCites?t('Most cited','按引用数排序'):t('Newest first','最新优先');
+ $('#sort').title=byCites?t('Switch to newest first','切换为最新优先'):t('Switch to most cited','切换为引用最多优先');
  const items=papers.filter(p=>(topic==='all'||p.topic.split(' ').includes(topic))&&search.value.toLowerCase().trim().split(/\s+/).every(w=>[p.title,p.authors,p.venue,p.year,p.fields.journal,books[p.venue],p.url,...(notes[p.id]||[]),p.id==='LkGwnXOMwfcC'?'yogo':''].join(' ').toLowerCase().includes(w)));
  if(byCites)items.sort((a,b)=>b.cites-a.cites);
  else items.sort((a,b)=>b.year-a.year);
