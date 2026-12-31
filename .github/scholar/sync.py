@@ -6,12 +6,11 @@ from pathlib import Path
 import re
 import tempfile
 from urllib.parse import parse_qs, urlsplit
-from urllib.request import urlopen
 
 from bs4 import BeautifulSoup
 
 PROFILE = 'fLcVZKkAAAAJ'
-URL = f'https://scholar.google.com/citations?user={PROFILE}&hl=en&pagesize=100'
+URL = f'https://scholar.google.com/citations?user={PROFILE}&hl=zh-CN'
 PREFIX = 'const scholarSnapshot = '
 SNAPSHOT = Path(__file__).resolve().parents[2] / 'citations.js'
 
@@ -78,10 +77,34 @@ def parse(html, old, today):
 
 
 def fetch():
-    with urlopen(URL, timeout=35) as response:
-        require(response.status == 200 and urlsplit(response.url).hostname == 'scholar.google.com',
-                'Scholar request did not return a public profile')
-        return response.read(5_000_000).decode('utf-8')
+    # Use the public profile exactly as presented to a signed-out browser.
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(channel='chrome')
+        try:
+            page = browser.new_page()
+            response = page.goto(URL, wait_until='domcontentloaded', timeout=35000)
+            require(response and response.ok, f'Scholar HTTP {response.status if response else "unavailable"}')
+            require(urlsplit(page.url).hostname == 'scholar.google.com' and
+                    page.locator('#gsc_rsb_st').count() == 1, 'No public Scholar profile')
+            # Expand only if a tracked paper is below the initial page.
+            ids = set(read_snapshot(SNAPSHOT)['papers'])
+            for _ in range(5):
+                links = page.locator('a.gsc_a_at')
+                visible_ids = {parse_qs(urlsplit(link.get_attribute('href')).query)
+                               .get('citation_for_view', [''])[0].partition(':')[2]
+                               for link in links.all()}
+                if ids <= visible_ids:
+                    break
+                more = page.locator('#gsc_bpf_more')
+                if not more.is_visible() or not more.is_enabled():
+                    break
+                next_item = links.nth(links.count())
+                more.click(timeout=6000)
+                next_item.wait_for(state='attached', timeout=12000)
+            return page.content()
+        finally:
+            browser.close()
 
 
 def refresh(path=SNAPSHOT, download=fetch):
