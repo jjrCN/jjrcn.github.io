@@ -1,16 +1,15 @@
-"""Refresh the public Scholar snapshot. Never write a partial response."""
+"""Fetch one complete Google Scholar author report via SerpApi. Standard library only."""
 import datetime as dt
 import json
 import os
 from pathlib import Path
 import re
 import tempfile
-from urllib.parse import parse_qs, urlsplit
-
-from bs4 import BeautifulSoup
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
+from urllib.request import urlopen
 
 PROFILE = 'fLcVZKkAAAAJ'
-URL = f'https://scholar.google.com/citations?user={PROFILE}&hl=zh-CN'
 PREFIX = 'const scholarSnapshot = '
 SNAPSHOT = Path(__file__).resolve().parents[2] / 'citations.js'
 
@@ -20,9 +19,9 @@ def require(condition, reason):
         raise ValueError(reason)
 
 
-def number(node):
-    value = node.get_text(strip=True) if node else ''
-    require(re.fullmatch(r'[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+', value), 'Missing or malformed citation number')
+def number(value):
+    value = str(value).strip()
+    require(re.fullmatch(r'[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+', value), 'Invalid Scholar counter')
     return int(value.replace(',', ''))
 
 
@@ -32,40 +31,36 @@ def read_snapshot(path):
     return json.loads(source[len(PREFIX):-1])
 
 
-def parse(html, old, today):
-    soup = BeautifulSoup(html, 'html.parser')
-    rows = soup.select('#gsc_rsb_st tbody tr')
-    require(len(rows) == 3, 'No complete Scholar metrics table (blocked request or changed markup)')
-    total, h, i10 = [number(row.select_one('td.gsc_rsb_std')) for row in rows]
+def parse(report, old, today):
+    require(not report.get('error') and report['search_metadata']['status'] == 'Success',
+            'SerpApi did not return a successful report')
+    require(report['search_parameters']['author_id'] == PROFILE, 'Wrong Scholar profile')
+    stats = report['cited_by']
+    metrics = {re.sub('[^a-z0-9]', '', k.lower()): number(v['all'])
+               for row in stats['table'] for k, v in row.items()}
+    total, h, i10 = (metrics[k] for k in ('citations', 'hindex', 'i10index'))
     require(0 < h*h <= total and 0 < 10*i10 <= total, 'Inconsistent profile metrics')
     require(total >= old['total'] * .8, 'Large decrease in total citations requires review')
 
-    labels = [number(el) for el in soup.select('.gsc_g_t')]
-    counts = [number(el) for el in soup.select('.gsc_g_al')]
-    require(labels and len(labels) == len(counts), 'Unmatched year labels and values')
-    require(labels == list(range(labels[0], labels[-1]+1)), 'Unexpected year labels')
-    # Scholar can show a rolling window. Keep earlier years only for a new window.
+    bars = sorted((number(x['year']), number(x['citations'])) for x in stats['graph'])
+    labels = [y for y,_ in bars]
+    require(labels and labels[-1] <= today.year and labels[0] >= 1900, 'Invalid years')
+    require(labels == list(range(labels[0], labels[-1]+1)), 'Missing or duplicate year')
     prev = dict(old['years'])
-    require(max(prev) <= labels[-1] <= today.year, 'Stale or future chart')
+    require(max(prev) <= labels[-1], 'Stale chart')
     require(labels[0] <= min(prev)+labels[-1]-max(prev), 'Missing early years')
-    require(all(c <= total for c in counts) and any(counts), 'Invalid chart counts')
-    require(all(c or not prev.get(y) for y,c in zip(labels,counts)), 'Unexpected zero in chart')
-    prev.update(zip(labels, counts))
-    # Scholar's annual counts need not sum to the profile total.
+    require(all(n <= total and (n or not prev.get(y)) for y,n in bars), 'Invalid annual count')
+    # Scholar can roll older years out of view. Its annual sum can differ from total.
+    prev.update(bars)
+
     papers = {}
-    for row in soup.select('tr.gsc_a_tr'):
-        link = row.select_one('a.gsc_a_at[href]')
-        if not link:
-            continue
-        query = parse_qs(urlsplit(link['href']).query)
-        author, _, key = query.get('citation_for_view', [''])[0].partition(':')
+    for row in report['articles']:
+        author, _, key = row.get('citation_id','').partition(':')
         if key not in old['papers']:
             continue
-        require(author == PROFILE and key not in papers, 'Wrong author or duplicate publication ID')
-        cell = row.select_one('.gsc_a_ac')
-        require(cell is not None, f'No citation cell for {key}')
-        # Blank is customary for a never-cited work, not for an already cited one.
-        count = number(cell) if cell.get_text(strip=True) else 0
+        require(author == PROFILE and key not in papers, 'Wrong author or duplicate paper')
+        value = (row.get('cited_by') or {}).get('value')
+        count = 0 if value in (None,'') else number(value)
         require(count <= total and (count > 0 or old['papers'][key] == 0), f'Invalid or lost count for {key}')
         papers[key] = count
     missing = set(old['papers']) - papers.keys()
@@ -77,34 +72,17 @@ def parse(html, old, today):
 
 
 def fetch():
-    # Use the public profile exactly as presented to a signed-out browser.
-    from playwright.sync_api import sync_playwright
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel='chrome')
-        try:
-            page = browser.new_page()
-            response = page.goto(URL, wait_until='domcontentloaded', timeout=35000)
-            require(response and response.ok, f'Scholar HTTP {response.status if response else "unavailable"}')
-            require(urlsplit(page.url).hostname == 'scholar.google.com' and
-                    page.locator('#gsc_rsb_st').count() == 1, 'No public Scholar profile')
-            # Expand only if a tracked paper is below the initial page.
-            ids = set(read_snapshot(SNAPSHOT)['papers'])
-            for _ in range(5):
-                links = page.locator('a.gsc_a_at')
-                visible_ids = {parse_qs(urlsplit(link.get_attribute('href')).query)
-                               .get('citation_for_view', [''])[0].partition(':')[2]
-                               for link in links.all()}
-                if ids <= visible_ids:
-                    break
-                more = page.locator('#gsc_bpf_more')
-                if not more.is_visible() or not more.is_enabled():
-                    break
-                next_item = links.nth(links.count())
-                more.click(timeout=6000)
-                next_item.wait_for(state='attached', timeout=12000)
-            return page.content()
-        finally:
-            browser.close()
+    key = os.getenv('SERPAPI_API_KEY', '').strip()
+    require(key, 'Set the SERPAPI_API_KEY repository secret')
+    params = urlencode(dict(engine='google_scholar_author', author_id=PROFILE,
+                            hl='en', num=100, api_key=key))
+    try:
+        with urlopen('https://serpapi.com/search.json?' + params, timeout=90) as response:
+            return json.load(response)
+    except HTTPError as error:
+        raise ValueError(f'SerpApi HTTP {error.code}. Check credentials and quota.') from None
+    except (URLError, TimeoutError, OSError, ValueError):
+        raise ValueError('SerpApi unavailable or invalid response') from None
 
 
 def refresh(path=SNAPSHOT, download=fetch):
@@ -130,4 +108,6 @@ if __name__ == '__main__':
     try:
         refresh()
     except Exception as error:
-        raise SystemExit(f'Scholar sync failed. Retaining the previous snapshot. {error}')
+        # Never print request URLs or raw provider responses.
+        info = str(error) if type(error) is ValueError else type(error).__name__
+        raise SystemExit(f'Scholar sync failed. Retaining the previous snapshot. {info}')

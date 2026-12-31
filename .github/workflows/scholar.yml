@@ -3,9 +3,6 @@ on:
   schedule:
     - cron: '17 23 * * *'  # 07:17 China Standard Time
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/scholar.yml', '.github/scholar/**']
 permissions:
   contents: write
   pages: write
@@ -19,16 +16,24 @@ jobs:
     if: github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v5
-      - name: Prepare parser
+      - name: Check parser, publication IDs and failure safeguards
         run: |
-          python3 -m venv "$RUNNER_TEMP/scholar"
-          "$RUNNER_TEMP/scholar/bin/python" -m pip install beautifulsoup4==4.14.3 playwright==1.56.0
-          echo "$RUNNER_TEMP/scholar/bin" >> "$GITHUB_PATH"
-      - name: Check parser and failure safeguards
-        run: python -m unittest discover -s .github/scholar
+          python3 -B -m unittest discover -s .github/scholar
+          node .github/scholar/check.cjs
       - name: Fetch and validate all counters
-        run: python .github/scholar/sync.py
+        id: scholar
+        env:
+          SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
+        run: |
+          if [[ -z "$SERPAPI_API_KEY" ]]; then
+            echo "::warning::SERPAPI_API_KEY is missing. Live sync skipped. Previous snapshot retained."
+            echo "Waiting for repository secret SERPAPI_API_KEY. No updates." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          python3 -B .github/scholar/sync.py
+          echo "verified=true" >> "$GITHUB_OUTPUT"
       - name: Check publication coverage and save snapshot
+        if: steps.scholar.outputs.verified == 'true'
         run: |
           node --check citations.js
           node .github/scholar/check.cjs
@@ -41,6 +46,7 @@ jobs:
           fi
       # GITHUB_TOKEN pushes alone do not start a branch-based Pages build.
       - name: Publish if the live snapshot is behind
+        if: steps.scholar.outputs.verified == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

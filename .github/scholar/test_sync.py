@@ -1,32 +1,35 @@
-"""Offline parser tests. Only temporary copies of the snapshot are ever modified."""
+"""Simulated SerpApi reports. No requests, no edits to the published snapshot."""
 from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest import TestCase
+from unittest import TestCase, mock
 from urllib.error import HTTPError
 
 import sync
 
 
 def fixture(old):
-    metrics = ''.join(f'<tr><td></td><td class="gsc_rsb_std">{old[k]}</td><td>0</td></tr>'
-                      for k in ('total', 'h', 'i10'))
-    years = ''.join(f'<span class="gsc_g_t">{y}</span><span class="gsc_g_al">{v}</span>'
-                    for y,v in old['years'])
-    rows = ''.join(f'<tr class="gsc_a_tr"><td><a class="gsc_a_at" href="/citations?hl=en&amp;citation_for_view={sync.PROFILE}%3A{key}">Paper</a></td>'
-                   f'<td><a class="gsc_a_ac">{n or ""}</a></td></tr>'
-                   for key,n in reversed(list(old['papers'].items())))
-    return f'<table id="gsc_rsb_st"><tbody>{metrics}</tbody></table>{years}<table>{rows}</table>'
+    return {
+        'search_metadata': {'status':'Success'},
+        'search_parameters': {'author_id':sync.PROFILE},
+        'cited_by': {
+            'table': [{k:{'all':old[v]}} for k,v in
+                      [('citations','total'), ('h_index','h'), ('i10_index','i10')]],
+            'graph': [{'year':y,'citations':str(n)} for y,n in old['years']]
+        },
+        'articles': [{'citation_id':sync.PROFILE+':'+key,
+                      'cited_by':({'value':n} if n else {})}
+                     for key,n in reversed(list(old['papers'].items()))]
+    }
 
 
 class SyncTests(TestCase):
     def setUp(self):
         self.old = sync.read_snapshot(sync.SNAPSHOT)
-        self.html = fixture(self.old)
         self.day = date.fromisoformat(self.old['asOf'])
 
     def test_reordered_and_empty(self):
-        self.assertEqual(sync.parse(self.html, self.old, self.day), self.old)
+        self.assertEqual(sync.parse(fixture(self.old), self.old, self.day), self.old)
 
     def test_update(self):
         with TemporaryDirectory() as root:
@@ -43,21 +46,24 @@ class SyncTests(TestCase):
             self.assertEqual(new['total'], self.old['total'])
 
     def test_failure_preserves_every_byte(self):
-        def blocked():
-            raise HTTPError(sync.URL, 403, 'Blocked', {}, None)
         with TemporaryDirectory() as root:
             path = Path(root)/'snapshot.js'
             original = sync.SNAPSHOT.read_bytes()
             path.write_bytes(original)
-            with self.assertRaises(HTTPError):
-                sync.refresh(path, blocked)
-            self.assertEqual(path.read_bytes(), original)
-            for invalid in ['<title>Sorry...</title>',self.html.replace('gsc_g_al','bad',1),
-                            self.html.replace('gsc_a_tr','bad',1), self.html.replace('gsc_a_ac','bad',1),
-                            self.html.replace(sync.PROFILE,'wrong'),self.html+self.html,
-                            self.html.replace('gsc_rsb_std','bad'),self.html.replace('gsc_g_t','bad')]:
-                with self.subTest(sample=invalid[:25]), self.assertRaises(ValueError):
-                    sync.refresh(path, lambda: invalid)
+            for change in (
+                lambda d: d.update(error='quota'),
+                lambda d: d['articles'].pop(),
+                lambda d: d['articles'].extend(d['articles']),
+                lambda d: d['search_parameters'].clear(),
+                lambda d: d['cited_by']['graph'].pop(),
+                lambda d: d['cited_by']['graph'].pop(0),
+                lambda d: d['cited_by']['table'].pop(),
+                lambda d: d['cited_by']['table'][0]['citations'].update(all=0),
+            ):
+                report = fixture(self.old)
+                change(report)
+                with self.assertRaises((ValueError, KeyError)):
+                    sync.refresh(path, lambda: report)
                 self.assertEqual(path.read_bytes(), original)
 
     def test_zero_and_new_year(self):
@@ -71,3 +77,11 @@ class SyncTests(TestCase):
         bad['years'] = bad['years'][1:]+[[year,1]]
         got = sync.parse(fixture(bad), self.old, date(year,1,1))
         self.assertEqual(got['years'], self.old['years']+[[year,1]])
+
+    def test_no_key_in_errors(self):
+        with mock.patch.dict('os.environ',SERPAPI_API_KEY='test-value'):
+            for code in (401,403,429,500):
+                with mock.patch('sync.urlopen',side_effect=HTTPError('test-value',code,'test-value',{},None)):
+                    with self.assertRaisesRegex(ValueError,str(code)) as error:
+                        sync.fetch()
+                    self.assertNotIn('test-value',str(error.exception))
