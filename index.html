@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jinrang Jia · 贾金让 | Computer Vision</title>
+<meta name="description" content="Jinrang Jia, researcher at KE Holdings Inc. My research focuses on 3D vision, spatial intelligence, generative models, and world models.">
+<link rel="icon" href="jj.svg"><link rel="preload" as="font" type="font/woff2" href="inter.woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script defer src="papers.js"></script><script defer src="page.js"></script><script defer src="cloud.js"></script></head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="#about"><img src="jj.svg" width="33" height="35" alt="">Jinrang Jia</a>
+<nav aria-label="Main"><a href="#about" class="on" data-cn="简介">About</a><a href="#news" data-cn="动态">News</a><a href="#projects" data-cn="研究">Research</a><a href="#publications" data-cn="论文">Publications</a><a href="#service" data-cn="学术服务">Service</a></nav>
+<div class="settings"><button id="lang" aria-label="Switch language">中文</button><button id="scheme" aria-label="Switch color theme"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.75 14A9 9 0 0 1 10 3.25 9 9 0 1 0 20.75 14Z"/></svg></button></div></div></header>
+<main class="wrap layout" id="about">
+<div class="portrait"><img class="avatar" src="jinrang.webp" alt="Jinrang Jia" width="520" height="694"><div class="profiles">
+<a href="https://scholar.google.com/citations?user=fLcVZKkAAAAJ&amp;hl=zh-CN"><svg viewBox="0 0 24 24"><path fill="#4285f4" d="M12 1 0 11l12 10 12-10Z"/><path fill="#2053b6" d="m12 1 12 10-12 10Z"/><circle cx="12" cy="16" r="7.4" fill="#8ebaff"/><path d="M5 14a7.4 7.4 0 0 1 14 0" fill="#d1e3ff"/></svg>Google Scholar</a>
+<a href="https://github.com/jjrCN"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .6A11.7 11.7 0 0 0 8.3 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.9 2.8 1.4 3.4 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.3 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0c2.3-1.5 3.2-1.2 3.2-1.2.7 1.6.3 2.8.1 3.1.8.9 1.2 1.9 1.2 3.2 0 4.5-2.7 5.5-5.4 5.8.5.4.9 1.1.9 2.2v3.1c0 .3.2.7.8.6A11.7 11.7 0 0 0 12 .6"/></svg>GitHub</a>
+<a href="https://dblp.org/pid/300/8919.html"><svg viewBox="0 0 24 24"><path fill="#185e91" d="m2 4 11 4v15L2 19z"/><path fill="#e9a227" d="m10 1 12 4v14l-12-4z"/><path fill="#4a818a" d="m10 7 3 1v8l-3-1z"/></svg>DBLP</a>
+<a class="email" href="mailto:jjr5401@163.com"><svg class="mail" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 7 9 6 9-6"/></svg>jjr5401@163.com</a></div>
+</div>
+<section class="intro" aria-labelledby="name">
+<div class="identity"><h1 id="name">Jinrang Jia <span lang="zh-CN">贾金让</span></h1>
+<p class="role"><span data-cn="资深算法研究员">Senior Research Scientist</span><i>·</i><span class="ke" data-cn="贝壳找房">KE Holdings Inc.</span></p></div>
+<div class="bio">
+<p data-cn="我在贝壳负责空间重建与生成方向的技术研发，研究兴趣涵盖三维视觉、空间智能、生成式模型和世界模型。我关注如何让机器从视觉观测中理解真实世界的空间结构，并据此构建和编辑三维场景。">I lead research on 3D reconstruction and generation at KE Holdings. My interests span 3D vision, spatial intelligence, generative models, and world models. I study how machines can learn spatial structure from visual observations and use it to build and edit 3D scenes.</p>
+<p data-cn="此前，我在百度研究自动驾驶、车路协同和视觉基础系统，先后参与 Apollo 路侧感知和智能交通场景仿真。">Previously at Baidu, I worked on autonomous driving, vehicle–infrastructure cooperation, and visual foundation systems, from roadside perception at Apollo to traffic simulation.</p>
+</div>
+<figure class="art"><div class="sky"></div>
+<img src="cloud.webp" width="1260" height="890" alt="PanoWorld 2.0 · full-color residential point cloud">
+<canvas hidden tabindex="0" aria-label="3D point cloud. Drag or use the keyboard arrow keys to rotate. Double click to reset."></canvas>
+<figcaption><a href="https://jjrcn.github.io/PanoWorld-2.0/">PanoWorld 2.0</a><button hidden id="reset" title="Reset view"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M8 16c-4-1-7-3-7-5 0-3 5-5 11-5s11 2 11 5c0 2-2 4-6 5M5 12l3 4-5 1"/><path d="M11 3h2v17h-2z" opacity=".4"/></svg><span data-cn="拖动旋转">Drag to rotate</span></button></figcaption>
+</figure></section>
+<aside class="background">
+<section><h2 data-cn="工作经历">Experience</h2>
+<div class="history"><div>
+<time data-cn="2025 至今">2025 – Present</time>
+<h3 data-cn="贝壳找房">KE Holdings Inc.</h3>
+<p data-cn="空间智能团队">Spatial Intelligence</p></div>
+<div><time>2023 – 2024</time><h3 data-cn="百度智能云">Baidu AI Cloud</h3>
+<p data-cn="智能交通与仿真">Intelligent Transportation</p></div>
+<div><time>2019 – 2023</time><h3 data-cn="百度 Apollo">Baidu Apollo</h3><p data-cn="路侧感知与车路协同">Cooperative Perception</p></div></div></section>
+<section><h2 data-cn="教育经历">Education</h2>
+<div class="history"><div><time>2016 – 2019</time><h3 data-cn="中国科学院大学">University of Chinese Academy of Sciences</h3><p data-cn="硕士 · 电子学研究所">Master’s degree · Institute of Electronics, CAS</p></div>
+<div><time>2012 – 2016</time><h3 data-cn="哈尔滨工业大学">Harbin Institute of Technology</h3><p data-cn="学士 · 电子与信息工程学院">Bachelor’s degree · School of Electronics and Information Engineering</p></div></div></section>
+</aside>
+<div class="body">
+<section id="news" class="block">
+<div class="line"><h2 data-cn="最新动态">Latest News</h2><button id="expand" aria-controls="updates" aria-expanded="false"><span></span><svg width="16" height="16" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></button></div>
+<ol id="updates"></ol>
+</section>
+<section id="projects" class="block"><h2 data-cn="代表性研究">Featured Research</h2><div id="cards"></div></section>
+</div>
+<section class="block" id="publications">
+<div class="paperTools">
+<div class="line"><h2 data-cn="学术论文">Publications</h2>
+<label class="search"><svg viewBox="0 0 24 24" width="19" height="19"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" aria-label="Search publications" placeholder="Search papers"></label></div>
+<div class="line filters"><div id="topics"><button data-topic="all" data-cn="全部" aria-pressed="true">All</button><button data-topic="3d" data-cn="三维重建与生成">3D vision &amp; generation</button><button data-topic="driving" data-cn="自动驾驶">Autonomous driving</button><button data-topic="remote" data-cn="遥感">Remote sensing</button></div>
+<button id="sort"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M2 5h16M2 10h11M2 15h6"/></svg><span>Most cited</span></button></div>
+</div>
+<div class="paperResults"><div id="list"></div><p class="fine"><a href="https://scholar.google.com/citations?user=fLcVZKkAAAAJ&amp;hl=zh-CN">Google Scholar</a> · <span data-cn="引用数据截至 2026 年 12 月 21 日">Citation counts as of December 21, 2026</span></p>
+<details id="patents"><summary><span data-cn="美国专利与申请">US patents &amp; applications</span> <small>7</small></summary><div></div></details></div>
+</section>
+<section class="block" id="service"><h2 data-cn="学术服务与荣誉">Academic Service &amp; Honors</h2>
+<div class="service"><h3 data-cn="会议审稿">Peer review</h3><p data-cn="担任 NeurIPS、ICCV、ECCV 和 ACM Multimedia 等会议的审稿人。">I review for NeurIPS, ICCV, ECCV, and ACM Multimedia.</p></div>
+<div class="service"><h3 data-cn="荣誉与竞赛">Selected honors</h3>
+<ul><li><time>2026</time><span data-cn="贝壳找房十大发明专利第二名">Second place, KE Holdings Top Ten Invention Patents</span></li>
+<li><time>2021</time><span data-cn="ACM ROD Challenge 自动驾驶毫米波目标检测赛道冠军">First place, ACM ROD Challenge for radar object detection</span></li>
+<li><time>2017</time><span data-cn="中兴算法精英挑战赛人脸检测与识别赛道冠军">First place, ZTE Algorithm Challenge, face detection and recognition</span></li></ul></div>
+</section></main>
+<footer><div class="wrap line"><span>© 2026 Jinrang Jia</span><a href="#about" data-cn="返回顶部">Back to top</a></div></footer>
+<dialog aria-labelledby="modalTitle"><div class="line"><h3 id="modalTitle"></h3><button id="close" aria-label="Close">×</button></div><div id="content"></div></dialog>
+</body></html>
